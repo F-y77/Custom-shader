@@ -8,14 +8,60 @@ if TheNet and TheNet:IsDedicated() then
 end
 
 local COLOUR_CUBES = {
-    ghost       = "images/colour_cubes/ghost_cc.tex",        -- 黑白/幽灵风
-    insane_dusk = "images/colour_cubes/insane_dusk_cc.tex",  -- 发疯风格（黄昏）
-    insane_night= "images/colour_cubes/insane_night_cc.tex", -- 发疯风格（夜晚）
-    cave        = "images/colour_cubes/caves_default.tex",   -- 洞穴风格
-    purple_moon = "images/colour_cubes/purple_moon_cc.tex",  -- 紫色月光
+    -- 基础风格
+    ghost        = "images/colour_cubes/ghost_cc.tex",
+    sepia        = "images/colour_cubes/sepia_cc.tex",
+    
+    -- 发疯系列
+    insane_day   = "images/colour_cubes/insane_day_cc.tex",
+    insane_dusk  = "images/colour_cubes/insane_dusk_cc.tex",
+    insane_night = "images/colour_cubes/insane_night_cc.tex",
+    
+    -- 时间系列
+    dawn         = "images/colour_cubes/dawn_cc.tex",
+    dusk         = "images/colour_cubes/dusk_cc.tex",
+    full_moon    = "images/colour_cubes/full_moon_cc.tex",
+    new_moon     = "images/colour_cubes/new_moon_cc.tex",
+    
+    -- 季节系列
+    autumn       = "images/colour_cubes/autumn_cc.tex",
+    winter       = "images/colour_cubes/winter_cc.tex",
+    spring       = "images/colour_cubes/spring_cc.tex",
+    summer       = "images/colour_cubes/summer_cc.tex",
+    
+    -- 洞穴/地下系列
+    cave         = "images/colour_cubes/caves_default.tex",
+    cave_dusk    = "images/colour_cubes/caves_dusk_cc.tex",
+    cave_night   = "images/colour_cubes/caves_night_cc.tex",
+    ruins        = "images/colour_cubes/ruins_default_cc.tex",
+    
+    -- 特殊事件
+    purple_moon  = "images/colour_cubes/purple_moon_cc.tex",
+    forge        = "images/colour_cubes/forge_cc.tex",
+    gorge        = "images/colour_cubes/gorge_cc.tex",
+    halloween    = "images/colour_cubes/halloween_cc.tex",
+    winters_feast= "images/colour_cubes/winters_feast_cc.tex",
+    mole         = "images/colour_cubes/mole_cc.tex",
+    
+    -- 颜色滤镜
+    red_filter   = "images/colour_cubes/red_moon_cc.tex",
+    blue_filter  = "images/colour_cubes/blue_moon_cc.tex",
+    green_filter = "images/colour_cubes/green_moon_cc.tex",
+    yellow_filter= "images/colour_cubes/yellow_moon_cc.tex",
+    purple_filter= "images/colour_cubes/purple_moon_cc.tex",
+    
+    -- 夜视/增强
+    night_vision = "images/colour_cubes/night_vision_cc.tex",
+    high_contrast= "images/colour_cubes/beaver_vision_cc.tex",
+    vivid        = "images/colour_cubes/summer_cc.tex",
+    soft         = "images/colour_cubes/spring_cc.tex",
+    
+    -- 其他特效
+    dream        = "images/colour_cubes/lunacy_regular_cc.tex",
+    shadow       = "images/colour_cubes/shadow_cc.tex",
+    moon_island  = "images/colour_cubes/moon_island_cc.tex",
+    moon_stone   = "images/colour_cubes/moonrock_cc.tex",
 }
-
-local enabled = true  -- 当前是否应用效果（按快捷键可切换）
 
 local function GetShaderPath()
     local preset = (GetModConfigData and GetModConfigData("shader_preset")) or "none"
@@ -33,29 +79,8 @@ local function ApplyShader()
         return
     end
 
-    local path = enabled and GetShaderPath() or nil
+    local path = GetShaderPath()
     TheWorld:PushEvent("overridecolourcube", path)
-end
-
-local function OnKeyPressed()
-    if not TheWorld or not TheWorld:IsValid() then
-        return
-    end
-    if GetShaderPath() == nil then
-        return  -- 预设为「关闭」时，快捷键无效
-    end
-
-    enabled = not enabled
-    ApplyShader()
-
-    if ThePlayer then
-        local talker = ThePlayer.components and ThePlayer.components.talker or
-            (ThePlayer.replica and ThePlayer.replica.talker)
-        if talker and talker.Say then
-            local msg = enabled and "着色器: 开启" or "着色器: 关闭"
-            talker:Say(msg, 2, true)
-        end
-    end
 end
 
 -- 进入游戏后应用着色器
@@ -68,7 +93,7 @@ local function OnPlayerActivated(_, player)
     end
 end
 
--- 绑定快捷键并注册事件
+-- 注册事件
 local function Setup()
     if not TheWorld or not TheWorld:IsValid() then
         return
@@ -76,19 +101,6 @@ local function Setup()
 
     TheWorld:ListenForEvent("playeractivated", OnPlayerActivated)
     TheWorld:DoTaskInTime(0.5, ApplyShader)
-
-    local key = (GetModConfigData and GetModConfigData("toggle_key")) or 66  -- 默认 B 键
-    if type(key) == "string" and rawget(GLOBAL, key) then
-        key = GLOBAL[key]
-    end
-    key = type(key) == "number" and key or 66
-
-    TheInput:AddKeyDownHandler(key, function()
-        if TheFrontEnd and TheFrontEnd:GetFocusWidget() then
-            return
-        end
-        OnKeyPressed()
-    end)
 end
 
 -- 游戏加载完成后初始化
